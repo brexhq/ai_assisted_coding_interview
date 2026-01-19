@@ -17,27 +17,41 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
-/**
- *  Main schema file that defines all types and Query root
- *  Message type definition
- */
+export type Author = {
+  __typename?: 'Author';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  age?: Maybe<Scalars['Int']['output']>;
+};
+
 export type Message = {
   __typename?: 'Message';
-  content: Scalars['String']['output'];
-  createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  content: Scalars['String']['output'];
+  authors: Array<Author>;
+  createdAt: Scalars['String']['output'];
 };
 
 export type Mutation = {
   __typename?: 'Mutation';
-  /**  Message mutations */
   createMessage: Message;
+  deleteMessage: Scalars['Boolean']['output'];
+};
+
+
+export type MutationCreateMessageArgs = {
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type MutationDeleteMessageArgs = {
+  id: Scalars['ID']['input'];
 };
 
 export type Query = {
   __typename?: 'Query';
-  /**  Message queries */
-  latestMessages: Array<Maybe<Message>>;
+  authors: Array<Author>;
+  latestMessages: Array<Message>;
+  messages: Array<Message>;
 };
 
 
@@ -45,17 +59,23 @@ export type QueryLatestMessagesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type QueryMessagesArgs = {
+  author?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type GetLatestMessagesQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 
-export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string } | null> };
+export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> }> };
 
-export type CreateMessageMutationVariables = Exact<{ [key: string]: never; }>;
+export type CreateMessageMutationVariables = Exact<{
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
+}>;
 
 
-export type CreateMessageMutation = { __typename?: 'Mutation', createMessage: { __typename?: 'Message', id: string, content: string, createdAt: string } };
+export type CreateMessageMutation = { __typename?: 'Mutation', createMessage: { __typename?: 'Message', id: string, content: string, createdAt: string, authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> } };
 
 
 export const GetLatestMessagesDocument = gql`
@@ -63,6 +83,11 @@ export const GetLatestMessagesDocument = gql`
   latestMessages(limit: $limit) {
     id
     content
+    authors {
+      id
+      name
+      age
+    }
     createdAt
   }
 }
@@ -92,6 +117,9 @@ export function useGetLatestMessagesLazyQuery(baseOptions?: Apollo.LazyQueryHook
           const options = {...defaultOptions, ...baseOptions}
           return Apollo.useLazyQuery<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>(GetLatestMessagesDocument, options);
         }
+// @ts-ignore
+export function useGetLatestMessagesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>): Apollo.UseSuspenseQueryResult<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>;
+export function useGetLatestMessagesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>): Apollo.UseSuspenseQueryResult<GetLatestMessagesQuery | undefined, GetLatestMessagesQueryVariables>;
 export function useGetLatestMessagesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>) {
           const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
           return Apollo.useSuspenseQuery<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>(GetLatestMessagesDocument, options);
@@ -101,10 +129,15 @@ export type GetLatestMessagesLazyQueryHookResult = ReturnType<typeof useGetLates
 export type GetLatestMessagesSuspenseQueryHookResult = ReturnType<typeof useGetLatestMessagesSuspenseQuery>;
 export type GetLatestMessagesQueryResult = Apollo.QueryResult<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>;
 export const CreateMessageDocument = gql`
-    mutation CreateMessage {
-  createMessage {
+    mutation CreateMessage($authors: [String!]) {
+  createMessage(authors: $authors) {
     id
     content
+    authors {
+      id
+      name
+      age
+    }
     createdAt
   }
 }
@@ -134,3 +167,83 @@ export function useCreateMessageMutation(baseOptions?: Apollo.MutationHookOption
 export type CreateMessageMutationHookResult = ReturnType<typeof useCreateMessageMutation>;
 export type CreateMessageMutationResult = Apollo.MutationResult<CreateMessageMutation>;
 export type CreateMessageMutationOptions = Apollo.BaseMutationOptions<CreateMessageMutation, CreateMessageMutationVariables>;
+
+export type DeleteMessageMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+export type DeleteMessageMutation = { __typename?: 'Mutation', deleteMessage: boolean };
+
+export const DeleteMessageDocument = gql`
+    mutation DeleteMessage($id: ID!) {
+  deleteMessage(id: $id)
+}
+    `;
+export type DeleteMessageMutationFn = Apollo.MutationFunction<DeleteMessageMutation, DeleteMessageMutationVariables>;
+
+export function useDeleteMessageMutation(baseOptions?: Apollo.MutationHookOptions<DeleteMessageMutation, DeleteMessageMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteMessageMutation, DeleteMessageMutationVariables>(DeleteMessageDocument, options);
+      }
+export type DeleteMessageMutationHookResult = ReturnType<typeof useDeleteMessageMutation>;
+export type DeleteMessageMutationResult = Apollo.MutationResult<DeleteMessageMutation>;
+export type DeleteMessageMutationOptions = Apollo.BaseMutationOptions<DeleteMessageMutation, DeleteMessageMutationVariables>;
+
+export type GetMessagesQueryVariables = Exact<{
+  author?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type GetMessagesQuery = { __typename?: 'Query', messages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> }> };
+
+export const GetMessagesDocument = gql`
+    query GetMessages($author: String) {
+  messages(author: $author) {
+    id
+    content
+    authors {
+      id
+      name
+      age
+    }
+    createdAt
+  }
+}
+    `;
+
+export function useGetMessagesQuery(baseOptions?: Apollo.QueryHookOptions<GetMessagesQuery, GetMessagesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetMessagesQuery, GetMessagesQueryVariables>(GetMessagesDocument, options);
+      }
+export function useGetMessagesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetMessagesQuery, GetMessagesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetMessagesQuery, GetMessagesQueryVariables>(GetMessagesDocument, options);
+        }
+export type GetMessagesQueryHookResult = ReturnType<typeof useGetMessagesQuery>;
+export type GetMessagesLazyQueryHookResult = ReturnType<typeof useGetMessagesLazyQuery>;
+export type GetMessagesQueryResult = Apollo.QueryResult<GetMessagesQuery, GetMessagesQueryVariables>;
+
+export type GetAuthorsQueryVariables = Exact<{ [key: string]: never; }>;
+
+export type GetAuthorsQuery = { __typename?: 'Query', authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> };
+
+export const GetAuthorsDocument = gql`
+    query GetAuthors {
+  authors {
+    id
+    name
+    age
+  }
+}
+    `;
+
+export function useGetAuthorsQuery(baseOptions?: Apollo.QueryHookOptions<GetAuthorsQuery, GetAuthorsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetAuthorsQuery, GetAuthorsQueryVariables>(GetAuthorsDocument, options);
+      }
+export function useGetAuthorsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetAuthorsQuery, GetAuthorsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetAuthorsQuery, GetAuthorsQueryVariables>(GetAuthorsDocument, options);
+        }
+export type GetAuthorsQueryHookResult = ReturnType<typeof useGetAuthorsQuery>;
+export type GetAuthorsLazyQueryHookResult = ReturnType<typeof useGetAuthorsLazyQuery>;
+export type GetAuthorsQueryResult = Apollo.QueryResult<GetAuthorsQuery, GetAuthorsQueryVariables>;

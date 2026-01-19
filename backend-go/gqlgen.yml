@@ -1,0 +1,48 @@
+# Where are all the schema files located? globs are supported eg  src/**/*.graphqls
+schema:
+  - internal/graphql/schema.graphqls
+
+# Where should the generated server code go?
+exec:
+  filename: internal/graphql/generated.go
+  package: graphql
+
+# Uncomment to enable federation
+# federation:
+#   filename: graphql/federation.go
+#   package: graphql
+
+# Where should any generated models go?
+model:
+  filename: internal/graphql/models_gen.go
+  package: graphql
+
+# Where should the resolver implementations go?
+resolver:
+  layout: follow-schema
+  dir: internal/graphql
+  package: graphql
+  filename_template: "{name}.resolvers.go"
+  # Optional: turn on to not generate template comments above resolvers
+  # omit_template_comment: false
+
+# Optional: turn on use ` + "`" + ` + "`" + `json:"..."` + "`" + ` + "`" + ` tags on models
+# struct_tag: json
+
+# Optional: turn on to skip generation of ComplexityRoot struct content and Complexity function
+# omit_complexity: false
+
+# gqlgen will search for any type names in the schema in these go packages
+# if they match, this will be used as the resolver.
+# https://gqlgen.com/config/
+# autobind:
+#   - "brex/interview/internal/dto"
+
+# This section declares type mapping between the GraphQL and go type systems
+#
+# The first line in each type will be used as defaults for the resolver generation and
+# type checking. To specify a resolver to be generated with a different type than the
+# first line (like an interface), you can use the "skip_runtime" option.
+# models:
+#   Message:
+#     model: brex/interview/internal/dto.MessageDTO

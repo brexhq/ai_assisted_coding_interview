@@ -1,0 +1,25 @@
+# GraphQL schema
+
+type Author {
+    id: ID!
+    name: String!
+    age: Int
+}
+
+type Message {
+    id: ID!
+    content: String!
+    authors: [Author!]!
+    createdAt: String!
+}
+
+type Query {
+    latestMessages(limit: Int): [Message!]!
+    messages(author: String): [Message!]!
+    authors: [Author!]!
+}
+
+type Mutation {
+    createMessage(authors: [String!]): Message!
+    deleteMessage(id: ID!): Boolean!
+}
