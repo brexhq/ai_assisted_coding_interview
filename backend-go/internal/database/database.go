@@ -38,10 +38,10 @@ func Seed(db *gorm.DB) error {
 		return err
 	}
 
-	// Create initial message
+	// Create initial message with author
 	message := model.Message{
-		Content:  "Hello World",
-		AuthorID: author.ID,
+		Content: "Hello World",
+		Authors: []*model.Author{&author},
 	}
 	if err := db.Create(&message).Error; err != nil {
 		return err

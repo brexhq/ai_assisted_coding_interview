@@ -43,7 +43,7 @@ func (h *MessageHandler) GetLatestMessages(w http.ResponseWriter, r *http.Reques
 }
 
 type CreateMessageRequest struct {
-	Author string `json:"author"`
+	Authors []string `json:"authors"`
 }
 
 func (h *MessageHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
@@ -52,7 +52,7 @@ func (h *MessageHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 		json.NewDecoder(r.Body).Decode(&req)
 	}
 
-	message, err := h.service.CreateMessage(req.Author)
+	message, err := h.service.CreateMessage(req.Authors)
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -70,7 +70,7 @@ func SetupRoutes(r *mux.Router, messageService *service.MessageService) {
 
 	api := r.PathPrefix("/api").Subrouter()
 	messages := api.PathPrefix("/messages").Subrouter()
-	
+
 	messages.HandleFunc("/latest", handler.GetLatestMessages).Methods("GET", "OPTIONS")
 	messages.HandleFunc("", handler.CreateMessage).Methods("POST", "OPTIONS")
 }

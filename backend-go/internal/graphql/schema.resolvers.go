@@ -11,29 +11,27 @@ import (
 )
 
 // CreateMessage is the resolver for the createMessage field.
-func (r *mutationResolver) CreateMessage(ctx context.Context, author *string) (*Message, error) {
-	authorValue := ""
-	if author != nil {
-		authorValue = *author
-	}
-	message, err := r.messageService.CreateMessage(authorValue)
+func (r *mutationResolver) CreateMessage(ctx context.Context, authors []string) (*Message, error) {
+	message, err := r.messageService.CreateMessage(authors)
 	if err != nil {
 		return nil, err
 	}
 
 	msgDTO := dto.ToMessageDTO(message)
-	var gqlAuthor *Author
-	if msgDTO.Author != nil {
-		gqlAuthor = &Author{
-			ID:   msgDTO.Author.ID,
-			Name: msgDTO.Author.Name,
-			Age:  msgDTO.Author.Age,
+	gqlAuthors := make([]*Author, len(msgDTO.Authors))
+	for i, a := range msgDTO.Authors {
+		if a != nil {
+			gqlAuthors[i] = &Author{
+				ID:   a.ID,
+				Name: a.Name,
+				Age:  a.Age,
+			}
 		}
 	}
 	return &Message{
 		ID:        msgDTO.ID,
 		Content:   msgDTO.Content,
-		Author:    gqlAuthor,
+		Authors:   gqlAuthors,
 		CreatedAt: msgDTO.CreatedAt,
 	}, nil
 }
@@ -62,18 +60,20 @@ func (r *queryResolver) LatestMessages(ctx context.Context, limit *int) ([]*Mess
 	dtos := dto.ToMessageDTOs(messages)
 	result := make([]*Message, len(dtos))
 	for i, msgDTO := range dtos {
-		var gqlAuthor *Author
-		if msgDTO.Author != nil {
-			gqlAuthor = &Author{
-				ID:   msgDTO.Author.ID,
-				Name: msgDTO.Author.Name,
-				Age:  msgDTO.Author.Age,
+		gqlAuthors := make([]*Author, len(msgDTO.Authors))
+		for j, a := range msgDTO.Authors {
+			if a != nil {
+				gqlAuthors[j] = &Author{
+					ID:   a.ID,
+					Name: a.Name,
+					Age:  a.Age,
+				}
 			}
 		}
 		result[i] = &Message{
 			ID:        msgDTO.ID,
 			Content:   msgDTO.Content,
-			Author:    gqlAuthor,
+			Authors:   gqlAuthors,
 			CreatedAt: msgDTO.CreatedAt,
 		}
 	}
@@ -95,18 +95,20 @@ func (r *queryResolver) Messages(ctx context.Context, author *string) ([]*Messag
 	dtos := dto.ToMessageDTOs(messages)
 	result := make([]*Message, len(dtos))
 	for i, msgDTO := range dtos {
-		var gqlAuthor *Author
-		if msgDTO.Author != nil {
-			gqlAuthor = &Author{
-				ID:   msgDTO.Author.ID,
-				Name: msgDTO.Author.Name,
-				Age:  msgDTO.Author.Age,
+		gqlAuthors := make([]*Author, len(msgDTO.Authors))
+		for j, a := range msgDTO.Authors {
+			if a != nil {
+				gqlAuthors[j] = &Author{
+					ID:   a.ID,
+					Name: a.Name,
+					Age:  a.Age,
+				}
 			}
 		}
 		result[i] = &Message{
 			ID:        msgDTO.ID,
 			Content:   msgDTO.Content,
-			Author:    gqlAuthor,
+			Authors:   gqlAuthors,
 			CreatedAt: msgDTO.CreatedAt,
 		}
 	}

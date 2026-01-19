@@ -27,21 +27,35 @@ func (s *MessageService) GetLatestMessages(limit int) ([]*model.Message, error) 
 	return s.repo.FindLatestMessages(limit)
 }
 
-func (s *MessageService) CreateMessage(authorName string) (*model.Message, error) {
-	if authorName == "" {
-		authorName = "Anonymous"
+func (s *MessageService) CreateMessage(authorNames []string) (*model.Message, error) {
+	if len(authorNames) == 0 {
+		authorNames = []string{"Anonymous"}
 	}
 
-	// Find or create author
-	author, err := s.authorRepo.FindOrCreate(authorName)
-	if err != nil {
-		return nil, err
+	// Find or create authors
+	var authors []*model.Author
+	for _, name := range authorNames {
+		if name == "" {
+			continue
+		}
+		author, err := s.authorRepo.FindOrCreate(name)
+		if err != nil {
+			return nil, err
+		}
+		authors = append(authors, author)
+	}
+
+	if len(authors) == 0 {
+		author, err := s.authorRepo.FindOrCreate("Anonymous")
+		if err != nil {
+			return nil, err
+		}
+		authors = append(authors, author)
 	}
 
 	message := &model.Message{
 		Content:   "Hello World",
-		AuthorID:  author.ID,
-		Author:    author,
+		Authors:   authors,
 		CreatedAt: time.Now(),
 	}
 	if err := s.repo.Create(message); err != nil {

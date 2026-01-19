@@ -12,7 +12,7 @@ import type {
 
 export default function HelloWorldDashboard() {
   const [isCreating, setIsCreating] = useState(false);
-  const [authorName, setAuthorName] = useState('');
+  const [authorNames, setAuthorNames] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const { data: messagesData, loading: messagesLoading, refetch: refetchMessages } = useQuery<GetLatestMessagesQuery>(GET_LATEST_MESSAGES, {
@@ -27,8 +27,12 @@ export default function HelloWorldDashboard() {
     setMessage(null);
 
     try {
+      const authorsArray = authorNames
+        .split(',')
+        .map(name => name.trim())
+        .filter(name => name.length > 0);
       const result = await createMessage({
-        variables: { author: authorName || undefined }
+        variables: { authors: authorsArray.length > 0 ? authorsArray : undefined }
       });
       if (result.data?.createMessage) {
         setMessage({ 
@@ -79,9 +83,9 @@ export default function HelloWorldDashboard() {
           <div className="flex gap-3">
             <input
               type="text"
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="Author name (optional)"
+              value={authorNames}
+              onChange={(e) => setAuthorNames(e.target.value)}
+              placeholder="Author names (comma-separated, optional)"
               className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
             <button
@@ -127,15 +131,20 @@ export default function HelloWorldDashboard() {
                     <p className="font-medium text-gray-900">{msg.content}</p>
                     <p className="text-sm text-gray-600">
                       by{' '}
-                      <Link
-                        href={`/messages?author=${encodeURIComponent(msg.author.name)}`}
-                        className="text-blue-600 hover:text-blue-800 hover:underline"
-                      >
-                        {msg.author.name}
-                      </Link>
-                      {msg.author.age !== null && msg.author.age !== undefined && (
-                        <span className="text-gray-400 ml-1">({msg.author.age} years old)</span>
-                      )}
+                      {msg.authors.map((author, index) => (
+                        <span key={author.id}>
+                          {index > 0 && ', '}
+                          <Link
+                            href={`/messages?author=${encodeURIComponent(author.name)}`}
+                            className="text-blue-600 hover:text-blue-800 hover:underline"
+                          >
+                            {author.name}
+                          </Link>
+                          {author.age !== null && author.age !== undefined && (
+                            <span className="text-gray-400 ml-1">({author.age})</span>
+                          )}
+                        </span>
+                      ))}
                     </p>
                     <p className="text-sm text-gray-500">
                       {msg.createdAt && new Date(msg.createdAt).toLocaleDateString()}

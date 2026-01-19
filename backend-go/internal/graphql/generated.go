@@ -53,14 +53,14 @@ type ComplexityRoot struct {
 	}
 
 	Message struct {
-		Author    func(childComplexity int) int
+		Authors   func(childComplexity int) int
 		Content   func(childComplexity int) int
 		CreatedAt func(childComplexity int) int
 		ID        func(childComplexity int) int
 	}
 
 	Mutation struct {
-		CreateMessage func(childComplexity int, author *string) int
+		CreateMessage func(childComplexity int, authors []string) int
 		DeleteMessage func(childComplexity int, id string) int
 	}
 
@@ -72,7 +72,7 @@ type ComplexityRoot struct {
 }
 
 type MutationResolver interface {
-	CreateMessage(ctx context.Context, author *string) (*Message, error)
+	CreateMessage(ctx context.Context, authors []string) (*Message, error)
 	DeleteMessage(ctx context.Context, id string) (bool, error)
 }
 type QueryResolver interface {
@@ -119,12 +119,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Author.Name(childComplexity), true
 
-	case "Message.author":
-		if e.complexity.Message.Author == nil {
+	case "Message.authors":
+		if e.complexity.Message.Authors == nil {
 			break
 		}
 
-		return e.complexity.Message.Author(childComplexity), true
+		return e.complexity.Message.Authors(childComplexity), true
 	case "Message.content":
 		if e.complexity.Message.Content == nil {
 			break
@@ -154,7 +154,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Mutation.CreateMessage(childComplexity, args["author"].(*string)), true
+		return e.complexity.Mutation.CreateMessage(childComplexity, args["authors"].([]string)), true
 	case "Mutation.deleteMessage":
 		if e.complexity.Mutation.DeleteMessage == nil {
 			break
@@ -322,11 +322,11 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 func (ec *executionContext) field_Mutation_createMessage_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "author", ec.unmarshalOString2ᚖstring)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "authors", ec.unmarshalOString2ᚕstringᚄ)
 	if err != nil {
 		return nil, err
 	}
-	args["author"] = arg0
+	args["authors"] = arg0
 	return args, nil
 }
 
@@ -571,23 +571,23 @@ func (ec *executionContext) fieldContext_Message_content(_ context.Context, fiel
 	return fc, nil
 }
 
-func (ec *executionContext) _Message_author(ctx context.Context, field graphql.CollectedField, obj *Message) (ret graphql.Marshaler) {
+func (ec *executionContext) _Message_authors(ctx context.Context, field graphql.CollectedField, obj *Message) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Message_author,
+		ec.fieldContext_Message_authors,
 		func(ctx context.Context) (any, error) {
-			return obj.Author, nil
+			return obj.Authors, nil
 		},
 		nil,
-		ec.marshalNAuthor2ᚖbrexᚋinterviewᚋinternalᚋgraphqlᚐAuthor,
+		ec.marshalNAuthor2ᚕᚖbrexᚋinterviewᚋinternalᚋgraphqlᚐAuthorᚄ,
 		true,
 		true,
 	)
 }
 
-func (ec *executionContext) fieldContext_Message_author(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Message_authors(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Message",
 		Field:      field,
@@ -645,7 +645,7 @@ func (ec *executionContext) _Mutation_createMessage(ctx context.Context, field g
 		ec.fieldContext_Mutation_createMessage,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Mutation().CreateMessage(ctx, fc.Args["author"].(*string))
+			return ec.resolvers.Mutation().CreateMessage(ctx, fc.Args["authors"].([]string))
 		},
 		nil,
 		ec.marshalNMessage2ᚖbrexᚋinterviewᚋinternalᚋgraphqlᚐMessage,
@@ -666,8 +666,8 @@ func (ec *executionContext) fieldContext_Mutation_createMessage(ctx context.Cont
 				return ec.fieldContext_Message_id(ctx, field)
 			case "content":
 				return ec.fieldContext_Message_content(ctx, field)
-			case "author":
-				return ec.fieldContext_Message_author(ctx, field)
+			case "authors":
+				return ec.fieldContext_Message_authors(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_Message_createdAt(ctx, field)
 			}
@@ -758,8 +758,8 @@ func (ec *executionContext) fieldContext_Query_latestMessages(ctx context.Contex
 				return ec.fieldContext_Message_id(ctx, field)
 			case "content":
 				return ec.fieldContext_Message_content(ctx, field)
-			case "author":
-				return ec.fieldContext_Message_author(ctx, field)
+			case "authors":
+				return ec.fieldContext_Message_authors(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_Message_createdAt(ctx, field)
 			}
@@ -809,8 +809,8 @@ func (ec *executionContext) fieldContext_Query_messages(ctx context.Context, fie
 				return ec.fieldContext_Message_id(ctx, field)
 			case "content":
 				return ec.fieldContext_Message_content(ctx, field)
-			case "author":
-				return ec.fieldContext_Message_author(ctx, field)
+			case "authors":
+				return ec.fieldContext_Message_authors(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_Message_createdAt(ctx, field)
 			}
@@ -2497,8 +2497,8 @@ func (ec *executionContext) _Message(ctx context.Context, sel ast.SelectionSet, 
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "author":
-			out.Values[i] = ec._Message_author(ctx, field, obj)
+		case "authors":
+			out.Values[i] = ec._Message_authors(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -3496,6 +3496,42 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	_ = ctx
 	res := graphql.MarshalInt(*v)
 	return res
+}
+
+func (ec *executionContext) unmarshalOString2ᚕstringᚄ(ctx context.Context, v any) ([]string, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var vSlice []any
+	vSlice = graphql.CoerceList(v)
+	var err error
+	res := make([]string, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNString2string(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOString2ᚕstringᚄ(ctx context.Context, sel ast.SelectionSet, v []string) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNString2string(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v any) (*string, error) {

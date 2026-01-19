@@ -9,7 +9,7 @@ type Author {
 type Message {
     id: ID!
     content: String!
-    author: Author!
+    authors: [Author!]!
     createdAt: String!
 }
 
@@ -20,6 +20,6 @@ type Query {
 }
 
 type Mutation {
-    createMessage(author: String): Message!
+    createMessage(authors: [String!]): Message!
     deleteMessage(id: ID!): Boolean!
 }

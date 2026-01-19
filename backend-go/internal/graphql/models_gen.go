@@ -9,10 +9,10 @@ type Author struct {
 }
 
 type Message struct {
-	ID        string  `json:"id"`
-	Content   string  `json:"content"`
-	Author    *Author `json:"author"`
-	CreatedAt string  `json:"createdAt"`
+	ID        string    `json:"id"`
+	Content   string    `json:"content"`
+	Authors   []*Author `json:"authors"`
+	CreatedAt string    `json:"createdAt"`
 }
 
 type Mutation struct {

@@ -28,7 +28,7 @@ export type Message = {
   __typename?: 'Message';
   id: Scalars['ID']['output'];
   content: Scalars['String']['output'];
-  author: Author;
+  authors: Array<Author>;
   createdAt: Scalars['String']['output'];
 };
 
@@ -40,7 +40,7 @@ export type Mutation = {
 
 
 export type MutationCreateMessageArgs = {
-  author?: InputMaybe<Scalars['String']['input']>;
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type MutationDeleteMessageArgs = {
@@ -68,14 +68,14 @@ export type GetLatestMessagesQueryVariables = Exact<{
 }>;
 
 
-export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, author: { __typename?: 'Author', id: string, name: string, age?: number | null } }> };
+export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> }> };
 
 export type CreateMessageMutationVariables = Exact<{
-  author?: InputMaybe<Scalars['String']['input']>;
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
 }>;
 
 
-export type CreateMessageMutation = { __typename?: 'Mutation', createMessage: { __typename?: 'Message', id: string, content: string, createdAt: string, author: { __typename?: 'Author', id: string, name: string, age?: number | null } } };
+export type CreateMessageMutation = { __typename?: 'Mutation', createMessage: { __typename?: 'Message', id: string, content: string, createdAt: string, authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> } };
 
 
 export const GetLatestMessagesDocument = gql`
@@ -83,7 +83,7 @@ export const GetLatestMessagesDocument = gql`
   latestMessages(limit: $limit) {
     id
     content
-    author {
+    authors {
       id
       name
       age
@@ -129,11 +129,11 @@ export type GetLatestMessagesLazyQueryHookResult = ReturnType<typeof useGetLates
 export type GetLatestMessagesSuspenseQueryHookResult = ReturnType<typeof useGetLatestMessagesSuspenseQuery>;
 export type GetLatestMessagesQueryResult = Apollo.QueryResult<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>;
 export const CreateMessageDocument = gql`
-    mutation CreateMessage($author: String) {
-  createMessage(author: $author) {
+    mutation CreateMessage($authors: [String!]) {
+  createMessage(authors: $authors) {
     id
     content
-    author {
+    authors {
       id
       name
       age
@@ -193,14 +193,14 @@ export type GetMessagesQueryVariables = Exact<{
   author?: InputMaybe<Scalars['String']['input']>;
 }>;
 
-export type GetMessagesQuery = { __typename?: 'Query', messages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, author: { __typename?: 'Author', id: string, name: string, age?: number | null } }> };
+export type GetMessagesQuery = { __typename?: 'Query', messages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> }> };
 
 export const GetMessagesDocument = gql`
     query GetMessages($author: String) {
   messages(author: $author) {
     id
     content
-    author {
+    authors {
       id
       name
       age

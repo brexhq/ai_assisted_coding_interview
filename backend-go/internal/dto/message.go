@@ -6,17 +6,17 @@ import (
 )
 
 type MessageDTO struct {
-	ID        string     `json:"id"`
-	Content   string     `json:"content"`
-	Author    *AuthorDTO `json:"author"`
-	CreatedAt string     `json:"createdAt"`
+	ID        string       `json:"id"`
+	Content   string       `json:"content"`
+	Authors   []*AuthorDTO `json:"authors"`
+	CreatedAt string       `json:"createdAt"`
 }
 
 func ToMessageDTO(m *model.Message) *MessageDTO {
 	return &MessageDTO{
 		ID:        m.ID.String(),
 		Content:   m.Content,
-		Author:    ToAuthorDTO(m.Author),
+		Authors:   ToAuthorDTOs(m.Authors),
 		CreatedAt: m.CreatedAt.Format(time.RFC3339),
 	}
 }

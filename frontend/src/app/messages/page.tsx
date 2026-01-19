@@ -121,10 +121,16 @@ export default function MessagesPage() {
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{msg.content}</p>
                     <p className="text-sm text-gray-600">
-                      by {msg.author.name}
-                      {msg.author.age !== null && msg.author.age !== undefined && (
-                        <span className="text-gray-400 ml-1">({msg.author.age} years old)</span>
-                      )}
+                      by{' '}
+                      {msg.authors.map((author, index) => (
+                        <span key={author.id}>
+                          {index > 0 && ', '}
+                          {author.name}
+                          {author.age !== null && author.age !== undefined && (
+                            <span className="text-gray-400 ml-1">({author.age})</span>
+                          )}
+                        </span>
+                      ))}
                     </p>
                     <p className="text-sm text-gray-500">
                       {msg.createdAt && new Date(msg.createdAt).toLocaleString()}
