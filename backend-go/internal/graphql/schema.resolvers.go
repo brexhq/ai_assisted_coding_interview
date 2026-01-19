@@ -11,8 +11,12 @@ import (
 )
 
 // CreateMessage is the resolver for the createMessage field.
-func (r *mutationResolver) CreateMessage(ctx context.Context) (*Message, error) {
-	message, err := r.messageService.CreateMessage()
+func (r *mutationResolver) CreateMessage(ctx context.Context, author *string) (*Message, error) {
+	authorValue := ""
+	if author != nil {
+		authorValue = *author
+	}
+	message, err := r.messageService.CreateMessage(authorValue)
 	if err != nil {
 		return nil, err
 	}
@@ -21,6 +25,7 @@ func (r *mutationResolver) CreateMessage(ctx context.Context) (*Message, error) 
 	return &Message{
 		ID:        dto.ID,
 		Content:   dto.Content,
+		Author:    dto.Author,
 		CreatedAt: dto.CreatedAt,
 	}, nil
 }
@@ -43,6 +48,7 @@ func (r *queryResolver) LatestMessages(ctx context.Context, limit *int) ([]*Mess
 		result[i] = &Message{
 			ID:        dto.ID,
 			Content:   dto.Content,
+			Author:    dto.Author,
 			CreatedAt: dto.CreatedAt,
 		}
 	}

@@ -25,9 +25,13 @@ func (s *MessageService) GetLatestMessages(limit int) ([]*model.Message, error) 
 	return s.repo.FindLatestMessages(limit)
 }
 
-func (s *MessageService) CreateMessage() (*model.Message, error) {
+func (s *MessageService) CreateMessage(author string) (*model.Message, error) {
+	if author == "" {
+		author = "Anonymous"
+	}
 	message := &model.Message{
 		Content:   "Hello World",
+		Author:    author,
 		CreatedAt: time.Now(),
 	}
 	if err := s.repo.Create(message); err != nil {

@@ -3,6 +3,7 @@
 type Message {
     id: ID!
     content: String!
+    author: String!
     createdAt: String!
 }
 
@@ -11,5 +12,5 @@ type Query {
 }
 
 type Mutation {
-    createMessage: Message!
+    createMessage(author: String): Message!
 }

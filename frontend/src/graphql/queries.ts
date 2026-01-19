@@ -5,16 +5,18 @@ export const GET_LATEST_MESSAGES = gql`
     latestMessages(limit: $limit) {
       id
       content
+      author
       createdAt
     }
   }
 `;
 
 export const CREATE_MESSAGE = gql`
-  mutation CreateMessage {
-    createMessage {
+  mutation CreateMessage($author: String) {
+    createMessage(author: $author) {
       id
       content
+      author
       createdAt
     }
   }

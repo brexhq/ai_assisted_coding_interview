@@ -10,6 +10,7 @@ import type {
 
 export default function HelloWorldDashboard() {
   const [isCreating, setIsCreating] = useState(false);
+  const [authorName, setAuthorName] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const { data: messagesData, loading: messagesLoading, refetch: refetchMessages } = useQuery<GetLatestMessagesQuery>(GET_LATEST_MESSAGES, {
@@ -23,7 +24,9 @@ export default function HelloWorldDashboard() {
     setMessage(null);
 
     try {
-      const result = await createMessage();
+      const result = await createMessage({
+        variables: { author: authorName || undefined }
+      });
       if (result.data?.createMessage) {
         setMessage({ 
           type: 'success', 
@@ -57,13 +60,22 @@ export default function HelloWorldDashboard() {
         {/* Create Message Card */}
         <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Create Message</h2>
-          <button
-            onClick={handleCreateMessage}
-            disabled={isCreating}
-            className="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-          >
-            {isCreating ? 'Creating...' : 'Create Hello World Message'}
-          </button>
+          <div className="flex gap-3">
+            <input
+              type="text"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              placeholder="Author name (optional)"
+              className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <button
+              onClick={handleCreateMessage}
+              disabled={isCreating}
+              className="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+            >
+              {isCreating ? 'Creating...' : 'Create Message'}
+            </button>
+          </div>
         </div>
 
         {/* Message Display */}
@@ -89,6 +101,7 @@ export default function HelloWorldDashboard() {
                 <div key={message.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{message.content}</p>
+                    <p className="text-sm text-gray-600">by {message.author}</p>
                     <p className="text-sm text-gray-500">
                       {message.createdAt && new Date(message.createdAt).toLocaleDateString()}
                     </p>

@@ -42,8 +42,17 @@ func (h *MessageHandler) GetLatestMessages(w http.ResponseWriter, r *http.Reques
 	json.NewEncoder(w).Encode(dto.ToMessageDTOs(messages))
 }
 
+type CreateMessageRequest struct {
+	Author string `json:"author"`
+}
+
 func (h *MessageHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
-	message, err := h.service.CreateMessage()
+	var req CreateMessageRequest
+	if r.Body != nil {
+		json.NewDecoder(r.Body).Decode(&req)
+	}
+
+	message, err := h.service.CreateMessage(req.Author)
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)

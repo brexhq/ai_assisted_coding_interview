@@ -47,13 +47,14 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	Message struct {
+		Author    func(childComplexity int) int
 		Content   func(childComplexity int) int
 		CreatedAt func(childComplexity int) int
 		ID        func(childComplexity int) int
 	}
 
 	Mutation struct {
-		CreateMessage func(childComplexity int) int
+		CreateMessage func(childComplexity int, author *string) int
 	}
 
 	Query struct {
@@ -62,7 +63,7 @@ type ComplexityRoot struct {
 }
 
 type MutationResolver interface {
-	CreateMessage(ctx context.Context) (*Message, error)
+	CreateMessage(ctx context.Context, author *string) (*Message, error)
 }
 type QueryResolver interface {
 	LatestMessages(ctx context.Context, limit *int) ([]*Message, error)
@@ -87,6 +88,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
+	case "Message.author":
+		if e.complexity.Message.Author == nil {
+			break
+		}
+
+		return e.complexity.Message.Author(childComplexity), true
 	case "Message.content":
 		if e.complexity.Message.Content == nil {
 			break
@@ -111,7 +118,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			break
 		}
 
-		return e.complexity.Mutation.CreateMessage(childComplexity), true
+		args, err := ec.field_Mutation_createMessage_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.CreateMessage(childComplexity, args["author"].(*string)), true
 
 	case "Query.latestMessages":
 		if e.complexity.Query.LatestMessages == nil {
@@ -248,6 +260,17 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 
 // region    ***************************** args.gotpl *****************************
 
+func (ec *executionContext) field_Mutation_createMessage_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "author", ec.unmarshalOString2ᚖstring)
+	if err != nil {
+		return nil, err
+	}
+	args["author"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -380,6 +403,35 @@ func (ec *executionContext) fieldContext_Message_content(_ context.Context, fiel
 	return fc, nil
 }
 
+func (ec *executionContext) _Message_author(ctx context.Context, field graphql.CollectedField, obj *Message) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Message_author,
+		func(ctx context.Context) (any, error) {
+			return obj.Author, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Message_author(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Message",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Message_createdAt(ctx context.Context, field graphql.CollectedField, obj *Message) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -416,7 +468,8 @@ func (ec *executionContext) _Mutation_createMessage(ctx context.Context, field g
 		field,
 		ec.fieldContext_Mutation_createMessage,
 		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Mutation().CreateMessage(ctx)
+			fc := graphql.GetFieldContext(ctx)
+			return ec.resolvers.Mutation().CreateMessage(ctx, fc.Args["author"].(*string))
 		},
 		nil,
 		ec.marshalNMessage2ᚖbrexᚋinterviewᚋinternalᚋgraphqlᚐMessage,
@@ -425,7 +478,7 @@ func (ec *executionContext) _Mutation_createMessage(ctx context.Context, field g
 	)
 }
 
-func (ec *executionContext) fieldContext_Mutation_createMessage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_createMessage(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -437,11 +490,24 @@ func (ec *executionContext) fieldContext_Mutation_createMessage(_ context.Contex
 				return ec.fieldContext_Message_id(ctx, field)
 			case "content":
 				return ec.fieldContext_Message_content(ctx, field)
+			case "author":
+				return ec.fieldContext_Message_author(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_Message_createdAt(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Message", field.Name)
 		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createMessage_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -475,6 +541,8 @@ func (ec *executionContext) fieldContext_Query_latestMessages(ctx context.Contex
 				return ec.fieldContext_Message_id(ctx, field)
 			case "content":
 				return ec.fieldContext_Message_content(ctx, field)
+			case "author":
+				return ec.fieldContext_Message_author(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_Message_createdAt(ctx, field)
 			}
@@ -2075,6 +2143,11 @@ func (ec *executionContext) _Message(ctx context.Context, sel ast.SelectionSet, 
 			}
 		case "content":
 			out.Values[i] = ec._Message_content(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "author":
+			out.Values[i] = ec._Message_author(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
