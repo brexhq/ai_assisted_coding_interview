@@ -37,3 +37,15 @@ func (r *MessageRepository) FindByID(id string) (*model.Message, error) {
 func (r *MessageRepository) Delete(id string) error {
 	return r.db.Where("id = ?", id).Delete(&model.Message{}).Error
 }
+
+func (r *MessageRepository) FindAll(author string) ([]*model.Message, error) {
+	var messages []*model.Message
+	query := r.db.Order("created_at DESC")
+	if author != "" {
+		query = query.Where("author = ?", author)
+	}
+	if err := query.Find(&messages).Error; err != nil {
+		return nil, err
+	}
+	return messages, nil
+}

@@ -43,11 +43,16 @@ export type MutationDeleteMessageArgs = {
 export type Query = {
   __typename?: 'Query';
   latestMessages: Array<Message>;
+  messages: Array<Message>;
 };
 
 
 export type QueryLatestMessagesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type QueryMessagesArgs = {
+  author?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type GetLatestMessagesQueryVariables = Exact<{
@@ -167,3 +172,32 @@ export function useDeleteMessageMutation(baseOptions?: Apollo.MutationHookOption
 export type DeleteMessageMutationHookResult = ReturnType<typeof useDeleteMessageMutation>;
 export type DeleteMessageMutationResult = Apollo.MutationResult<DeleteMessageMutation>;
 export type DeleteMessageMutationOptions = Apollo.BaseMutationOptions<DeleteMessageMutation, DeleteMessageMutationVariables>;
+
+export type GetMessagesQueryVariables = Exact<{
+  author?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type GetMessagesQuery = { __typename?: 'Query', messages: Array<{ __typename?: 'Message', id: string, content: string, author: string, createdAt: string }> };
+
+export const GetMessagesDocument = gql`
+    query GetMessages($author: String) {
+  messages(author: $author) {
+    id
+    content
+    author
+    createdAt
+  }
+}
+    `;
+
+export function useGetMessagesQuery(baseOptions?: Apollo.QueryHookOptions<GetMessagesQuery, GetMessagesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetMessagesQuery, GetMessagesQueryVariables>(GetMessagesDocument, options);
+      }
+export function useGetMessagesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetMessagesQuery, GetMessagesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetMessagesQuery, GetMessagesQueryVariables>(GetMessagesDocument, options);
+        }
+export type GetMessagesQueryHookResult = ReturnType<typeof useGetMessagesQuery>;
+export type GetMessagesLazyQueryHookResult = ReturnType<typeof useGetMessagesLazyQuery>;
+export type GetMessagesQueryResult = Apollo.QueryResult<GetMessagesQuery, GetMessagesQueryVariables>;

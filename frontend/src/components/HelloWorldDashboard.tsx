@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
+import Link from 'next/link';
 import { GET_LATEST_MESSAGES, CREATE_MESSAGE, DELETE_MESSAGE } from '~/graphql/queries';
 import type { 
   GetLatestMessagesQuery, 
@@ -106,7 +107,15 @@ export default function HelloWorldDashboard() {
 
         {/* Messages List */}
         <div className="bg-white rounded-lg shadow-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Messages</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Recent Messages</h3>
+            <Link
+              href="/messages"
+              className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
+            >
+              View all messages
+            </Link>
+          </div>
           
           {!messagesData?.latestMessages?.length ? (
             <p className="text-gray-500 text-center py-8">No messages yet</p>

@@ -26,4 +26,15 @@ export const DELETE_MESSAGE = gql`
   mutation DeleteMessage($id: ID!) {
     deleteMessage(id: $id)
   }
+`;
+
+export const GET_MESSAGES = gql`
+  query GetMessages($author: String) {
+    messages(author: $author) {
+      id
+      content
+      author
+      createdAt
+    }
+  }
 `; 

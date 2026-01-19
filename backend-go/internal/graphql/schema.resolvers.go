@@ -64,6 +64,31 @@ func (r *queryResolver) LatestMessages(ctx context.Context, limit *int) ([]*Mess
 	return result, nil
 }
 
+// Messages is the resolver for the messages field.
+func (r *queryResolver) Messages(ctx context.Context, author *string) ([]*Message, error) {
+	authorValue := ""
+	if author != nil {
+		authorValue = *author
+	}
+
+	messages, err := r.messageService.GetMessages(authorValue)
+	if err != nil {
+		return nil, err
+	}
+
+	dtos := dto.ToMessageDTOs(messages)
+	result := make([]*Message, len(dtos))
+	for i, dto := range dtos {
+		result[i] = &Message{
+			ID:        dto.ID,
+			Content:   dto.Content,
+			Author:    dto.Author,
+			CreatedAt: dto.CreatedAt,
+		}
+	}
+	return result, nil
+}
+
 // Mutation returns MutationResolver implementation.
 func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
 

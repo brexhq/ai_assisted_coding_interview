@@ -9,6 +9,7 @@ type Message {
 
 type Query {
     latestMessages(limit: Int): [Message!]!
+    messages(author: String): [Message!]!
 }
 
 type Mutation {

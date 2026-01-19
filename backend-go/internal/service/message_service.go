@@ -43,3 +43,7 @@ func (s *MessageService) CreateMessage(author string) (*model.Message, error) {
 func (s *MessageService) DeleteMessage(id string) error {
 	return s.repo.Delete(id)
 }
+
+func (s *MessageService) GetMessages(author string) ([]*model.Message, error) {
+	return s.repo.FindAll(author)
+}
