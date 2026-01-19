@@ -49,3 +49,11 @@ func (r *MessageRepository) FindAll(author string) ([]*model.Message, error) {
 	}
 	return messages, nil
 }
+
+func (r *MessageRepository) FindAllAuthors() ([]string, error) {
+	var authors []string
+	if err := r.db.Model(&model.Message{}).Distinct("author").Order("author ASC").Pluck("author", &authors).Error; err != nil {
+		return nil, err
+	}
+	return authors, nil
+}

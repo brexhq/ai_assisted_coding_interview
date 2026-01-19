@@ -89,6 +89,11 @@ func (r *queryResolver) Messages(ctx context.Context, author *string) ([]*Messag
 	return result, nil
 }
 
+// Authors is the resolver for the authors field.
+func (r *queryResolver) Authors(ctx context.Context) ([]string, error) {
+	return r.messageService.GetAuthors()
+}
+
 // Mutation returns MutationResolver implementation.
 func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
 

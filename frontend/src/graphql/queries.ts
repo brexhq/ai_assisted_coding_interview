@@ -37,4 +37,10 @@ export const GET_MESSAGES = gql`
       createdAt
     }
   }
+`;
+
+export const GET_AUTHORS = gql`
+  query GetAuthors {
+    authors
+  }
 `; 

@@ -3,39 +3,34 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { useSearchParams } from 'next/navigation';
-import { GET_MESSAGES, DELETE_MESSAGE } from '~/graphql/queries';
+import { GET_MESSAGES, DELETE_MESSAGE, GET_AUTHORS } from '~/graphql/queries';
 import Link from 'next/link';
-import type { GetMessagesQuery, DeleteMessageMutation } from '~/generated/graphql';
+import type { GetMessagesQuery, DeleteMessageMutation, GetAuthorsQuery } from '~/generated/graphql';
 
 export default function MessagesPage() {
   const searchParams = useSearchParams();
   const authorParam = searchParams.get('author');
   
-  const [authorFilter, setAuthorFilter] = useState(authorParam || '');
-  const [appliedFilter, setAppliedFilter] = useState<string | undefined>(authorParam || undefined);
+  const [selectedAuthor, setSelectedAuthor] = useState<string>(authorParam || '');
+  const [notification, setNotification] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
   // Update filter when URL param changes
   useEffect(() => {
     if (authorParam) {
-      setAuthorFilter(authorParam);
-      setAppliedFilter(authorParam);
+      setSelectedAuthor(authorParam);
     }
   }, [authorParam]);
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const { data: authorsData } = useQuery<GetAuthorsQuery>(GET_AUTHORS);
+  
   const { data, loading, refetch } = useQuery<GetMessagesQuery>(GET_MESSAGES, {
-    variables: { author: appliedFilter || undefined }
+    variables: { author: selectedAuthor || undefined }
   });
 
   const [deleteMessage] = useMutation<DeleteMessageMutation>(DELETE_MESSAGE);
 
-  const handleFilter = () => {
-    setAppliedFilter(authorFilter.trim() || undefined);
-  };
-
-  const handleClearFilter = () => {
-    setAuthorFilter('');
-    setAppliedFilter(undefined);
+  const handleAuthorChange = (author: string) => {
+    setSelectedAuthor(author);
   };
 
   const handleDeleteMessage = async (id: string) => {
@@ -76,32 +71,22 @@ export default function MessagesPage() {
         <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Filter by Author</h2>
           <div className="flex gap-3">
-            <input
-              type="text"
-              value={authorFilter}
-              onChange={(e) => setAuthorFilter(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
-              placeholder="Enter author name..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-            <button
-              onClick={handleFilter}
-              className="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors"
+            <select
+              value={selectedAuthor}
+              onChange={(e) => handleAuthorChange(e.target.value)}
+              className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
             >
-              Filter
-            </button>
-            {appliedFilter && (
-              <button
-                onClick={handleClearFilter}
-                className="bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors"
-              >
-                Clear
-              </button>
-            )}
+              <option value="">All Authors</option>
+              {authorsData?.authors?.map((author) => (
+                <option key={author} value={author}>
+                  {author}
+                </option>
+              ))}
+            </select>
           </div>
-          {appliedFilter && (
+          {selectedAuthor && (
             <p className="mt-3 text-sm text-gray-600">
-              Showing messages by: <span className="font-semibold">{appliedFilter}</span>
+              Showing messages by: <span className="font-semibold">{selectedAuthor}</span>
             </p>
           )}
         </div>
@@ -127,7 +112,7 @@ export default function MessagesPage() {
 
           {!data?.messages?.length ? (
             <p className="text-gray-500 text-center py-8">
-              {appliedFilter ? `No messages found by "${appliedFilter}"` : 'No messages yet'}
+              {selectedAuthor ? `No messages found by "${selectedAuthor}"` : 'No messages yet'}
             </p>
           ) : (
             <div className="space-y-3">
