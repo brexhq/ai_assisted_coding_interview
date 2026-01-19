@@ -78,8 +78,8 @@ export default function MessagesPage() {
             >
               <option value="">All Authors</option>
               {authorsData?.authors?.map((author) => (
-                <option key={author} value={author}>
-                  {author}
+                <option key={author.id} value={author.name}>
+                  {author.name}{author.age !== null && author.age !== undefined ? ` (${author.age} years old)` : ''}
                 </option>
               ))}
             </select>
@@ -120,7 +120,12 @@ export default function MessagesPage() {
                 <div key={msg.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{msg.content}</p>
-                    <p className="text-sm text-gray-600">by {msg.author}</p>
+                    <p className="text-sm text-gray-600">
+                      by {msg.author.name}
+                      {msg.author.age !== null && msg.author.age !== undefined && (
+                        <span className="text-gray-400 ml-1">({msg.author.age} years old)</span>
+                      )}
+                    </p>
                     <p className="text-sm text-gray-500">
                       {msg.createdAt && new Date(msg.createdAt).toLocaleString()}
                     </p>

@@ -2,11 +2,17 @@
 
 package graphql
 
+type Author struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Age  *int   `json:"age,omitempty"`
+}
+
 type Message struct {
-	ID        string `json:"id"`
-	Content   string `json:"content"`
-	Author    string `json:"author"`
-	CreatedAt string `json:"createdAt"`
+	ID        string  `json:"id"`
+	Content   string  `json:"content"`
+	Author    *Author `json:"author"`
+	CreatedAt string  `json:"createdAt"`
 }
 
 type Mutation struct {

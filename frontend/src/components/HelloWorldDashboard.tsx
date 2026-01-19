@@ -121,18 +121,21 @@ export default function HelloWorldDashboard() {
             <p className="text-gray-500 text-center py-8">No messages yet</p>
           ) : (
             <div className="space-y-3">
-              {messagesData.latestMessages.map((msg: any) => msg && (
+              {messagesData.latestMessages.map((msg) => msg && (
                 <div key={msg.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{msg.content}</p>
                     <p className="text-sm text-gray-600">
                       by{' '}
                       <Link
-                        href={`/messages?author=${encodeURIComponent(msg.author)}`}
+                        href={`/messages?author=${encodeURIComponent(msg.author.name)}`}
                         className="text-blue-600 hover:text-blue-800 hover:underline"
                       >
-                        {msg.author}
+                        {msg.author.name}
                       </Link>
+                      {msg.author.age !== null && msg.author.age !== undefined && (
+                        <span className="text-gray-400 ml-1">({msg.author.age} years old)</span>
+                      )}
                     </p>
                     <p className="text-sm text-gray-500">
                       {msg.createdAt && new Date(msg.createdAt).toLocaleDateString()}

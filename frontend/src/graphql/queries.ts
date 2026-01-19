@@ -5,7 +5,11 @@ export const GET_LATEST_MESSAGES = gql`
     latestMessages(limit: $limit) {
       id
       content
-      author
+      author {
+        id
+        name
+        age
+      }
       createdAt
     }
   }
@@ -16,7 +20,11 @@ export const CREATE_MESSAGE = gql`
     createMessage(author: $author) {
       id
       content
-      author
+      author {
+        id
+        name
+        age
+      }
       createdAt
     }
   }
@@ -33,7 +41,11 @@ export const GET_MESSAGES = gql`
     messages(author: $author) {
       id
       content
-      author
+      author {
+        id
+        name
+        age
+      }
       createdAt
     }
   }
@@ -41,6 +53,10 @@ export const GET_MESSAGES = gql`
 
 export const GET_AUTHORS = gql`
   query GetAuthors {
-    authors
+    authors {
+      id
+      name
+      age
+    }
   }
-`; 
+`;

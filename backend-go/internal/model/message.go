@@ -10,7 +10,8 @@ import (
 type Message struct {
 	ID        uuid.UUID `gorm:"type:text;primary_key" json:"id"`
 	Content   string    `gorm:"type:varchar(255);not null;default:'Hello World'" json:"content"`
-	Author    string    `gorm:"type:varchar(255);not null;default:'Anonymous'" json:"author"`
+	AuthorID  uuid.UUID `gorm:"type:text;not null" json:"authorId"`
+	Author    *Author   `gorm:"foreignKey:AuthorID" json:"author"`
 	CreatedAt time.Time `gorm:"not null;default:CURRENT_TIMESTAMP" json:"createdAt"`
 }
 

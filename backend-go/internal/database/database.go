@@ -14,8 +14,8 @@ func Initialize() (*gorm.DB, error) {
 		return nil, err
 	}
 
-	// Auto migrate
-	if err := db.AutoMigrate(&model.Message{}); err != nil {
+	// Auto migrate - Author must be created before Message due to foreign key
+	if err := db.AutoMigrate(&model.Author{}, &model.Message{}); err != nil {
 		return nil, err
 	}
 
@@ -30,9 +30,18 @@ func Seed(db *gorm.DB) error {
 		return nil // Already seeded
 	}
 
+	// Create initial author
+	author := model.Author{
+		Name: "Anonymous",
+	}
+	if err := db.Create(&author).Error; err != nil {
+		return err
+	}
+
 	// Create initial message
 	message := model.Message{
-		Content: "Hello World",
+		Content:  "Hello World",
+		AuthorID: author.ID,
 	}
 	if err := db.Create(&message).Error; err != nil {
 		return err

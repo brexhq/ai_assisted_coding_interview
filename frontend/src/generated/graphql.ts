@@ -17,12 +17,19 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
+export type Author = {
+  __typename?: 'Author';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  age?: Maybe<Scalars['Int']['output']>;
+};
+
 export type Message = {
   __typename?: 'Message';
-  author: Scalars['String']['output'];
-  content: Scalars['String']['output'];
-  createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  content: Scalars['String']['output'];
+  author: Author;
+  createdAt: Scalars['String']['output'];
 };
 
 export type Mutation = {
@@ -42,7 +49,7 @@ export type MutationDeleteMessageArgs = {
 
 export type Query = {
   __typename?: 'Query';
-  authors: Array<Scalars['String']['output']>;
+  authors: Array<Author>;
   latestMessages: Array<Message>;
   messages: Array<Message>;
 };
@@ -61,14 +68,14 @@ export type GetLatestMessagesQueryVariables = Exact<{
 }>;
 
 
-export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, author: string, createdAt: string }> };
+export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, author: { __typename?: 'Author', id: string, name: string, age?: number | null } }> };
 
 export type CreateMessageMutationVariables = Exact<{
   author?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type CreateMessageMutation = { __typename?: 'Mutation', createMessage: { __typename?: 'Message', id: string, content: string, author: string, createdAt: string } };
+export type CreateMessageMutation = { __typename?: 'Mutation', createMessage: { __typename?: 'Message', id: string, content: string, createdAt: string, author: { __typename?: 'Author', id: string, name: string, age?: number | null } } };
 
 
 export const GetLatestMessagesDocument = gql`
@@ -76,7 +83,11 @@ export const GetLatestMessagesDocument = gql`
   latestMessages(limit: $limit) {
     id
     content
-    author
+    author {
+      id
+      name
+      age
+    }
     createdAt
   }
 }
@@ -122,7 +133,11 @@ export const CreateMessageDocument = gql`
   createMessage(author: $author) {
     id
     content
-    author
+    author {
+      id
+      name
+      age
+    }
     createdAt
   }
 }
@@ -178,14 +193,18 @@ export type GetMessagesQueryVariables = Exact<{
   author?: InputMaybe<Scalars['String']['input']>;
 }>;
 
-export type GetMessagesQuery = { __typename?: 'Query', messages: Array<{ __typename?: 'Message', id: string, content: string, author: string, createdAt: string }> };
+export type GetMessagesQuery = { __typename?: 'Query', messages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string, author: { __typename?: 'Author', id: string, name: string, age?: number | null } }> };
 
 export const GetMessagesDocument = gql`
     query GetMessages($author: String) {
   messages(author: $author) {
     id
     content
-    author
+    author {
+      id
+      name
+      age
+    }
     createdAt
   }
 }
@@ -205,11 +224,15 @@ export type GetMessagesQueryResult = Apollo.QueryResult<GetMessagesQuery, GetMes
 
 export type GetAuthorsQueryVariables = Exact<{ [key: string]: never; }>;
 
-export type GetAuthorsQuery = { __typename?: 'Query', authors: Array<string> };
+export type GetAuthorsQuery = { __typename?: 'Query', authors: Array<{ __typename?: 'Author', id: string, name: string, age?: number | null }> };
 
 export const GetAuthorsDocument = gql`
     query GetAuthors {
-  authors
+  authors {
+    id
+    name
+    age
+  }
 }
     `;
 

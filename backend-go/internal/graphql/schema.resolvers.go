@@ -21,12 +21,20 @@ func (r *mutationResolver) CreateMessage(ctx context.Context, author *string) (*
 		return nil, err
 	}
 
-	dto := dto.ToMessageDTO(message)
+	msgDTO := dto.ToMessageDTO(message)
+	var gqlAuthor *Author
+	if msgDTO.Author != nil {
+		gqlAuthor = &Author{
+			ID:   msgDTO.Author.ID,
+			Name: msgDTO.Author.Name,
+			Age:  msgDTO.Author.Age,
+		}
+	}
 	return &Message{
-		ID:        dto.ID,
-		Content:   dto.Content,
-		Author:    dto.Author,
-		CreatedAt: dto.CreatedAt,
+		ID:        msgDTO.ID,
+		Content:   msgDTO.Content,
+		Author:    gqlAuthor,
+		CreatedAt: msgDTO.CreatedAt,
 	}, nil
 }
 
@@ -53,12 +61,20 @@ func (r *queryResolver) LatestMessages(ctx context.Context, limit *int) ([]*Mess
 
 	dtos := dto.ToMessageDTOs(messages)
 	result := make([]*Message, len(dtos))
-	for i, dto := range dtos {
+	for i, msgDTO := range dtos {
+		var gqlAuthor *Author
+		if msgDTO.Author != nil {
+			gqlAuthor = &Author{
+				ID:   msgDTO.Author.ID,
+				Name: msgDTO.Author.Name,
+				Age:  msgDTO.Author.Age,
+			}
+		}
 		result[i] = &Message{
-			ID:        dto.ID,
-			Content:   dto.Content,
-			Author:    dto.Author,
-			CreatedAt: dto.CreatedAt,
+			ID:        msgDTO.ID,
+			Content:   msgDTO.Content,
+			Author:    gqlAuthor,
+			CreatedAt: msgDTO.CreatedAt,
 		}
 	}
 	return result, nil
@@ -78,20 +94,42 @@ func (r *queryResolver) Messages(ctx context.Context, author *string) ([]*Messag
 
 	dtos := dto.ToMessageDTOs(messages)
 	result := make([]*Message, len(dtos))
-	for i, dto := range dtos {
+	for i, msgDTO := range dtos {
+		var gqlAuthor *Author
+		if msgDTO.Author != nil {
+			gqlAuthor = &Author{
+				ID:   msgDTO.Author.ID,
+				Name: msgDTO.Author.Name,
+				Age:  msgDTO.Author.Age,
+			}
+		}
 		result[i] = &Message{
-			ID:        dto.ID,
-			Content:   dto.Content,
-			Author:    dto.Author,
-			CreatedAt: dto.CreatedAt,
+			ID:        msgDTO.ID,
+			Content:   msgDTO.Content,
+			Author:    gqlAuthor,
+			CreatedAt: msgDTO.CreatedAt,
 		}
 	}
 	return result, nil
 }
 
 // Authors is the resolver for the authors field.
-func (r *queryResolver) Authors(ctx context.Context) ([]string, error) {
-	return r.messageService.GetAuthors()
+func (r *queryResolver) Authors(ctx context.Context) ([]*Author, error) {
+	authors, err := r.messageService.GetAuthors()
+	if err != nil {
+		return nil, err
+	}
+
+	authorDTOs := dto.ToAuthorDTOs(authors)
+	result := make([]*Author, len(authorDTOs))
+	for i, a := range authorDTOs {
+		result[i] = &Author{
+			ID:   a.ID,
+			Name: a.Name,
+			Age:  a.Age,
+		}
+	}
+	return result, nil
 }
 
 // Mutation returns MutationResolver implementation.
