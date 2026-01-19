@@ -33,3 +33,7 @@ func (r *MessageRepository) FindByID(id string) (*model.Message, error) {
 	}
 	return &message, nil
 }
+
+func (r *MessageRepository) Delete(id string) error {
+	return r.db.Where("id = ?", id).Delete(&model.Message{}).Error
+}

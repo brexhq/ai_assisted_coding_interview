@@ -39,3 +39,7 @@ func (s *MessageService) CreateMessage(author string) (*model.Message, error) {
 	}
 	return message, nil
 }
+
+func (s *MessageService) DeleteMessage(id string) error {
+	return s.repo.Delete(id)
+}

@@ -30,6 +30,15 @@ func (r *mutationResolver) CreateMessage(ctx context.Context, author *string) (*
 	}, nil
 }
 
+// DeleteMessage is the resolver for the deleteMessage field.
+func (r *mutationResolver) DeleteMessage(ctx context.Context, id string) (bool, error) {
+	err := r.messageService.DeleteMessage(id)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
 // LatestMessages is the resolver for the latestMessages field.
 func (r *queryResolver) LatestMessages(ctx context.Context, limit *int) ([]*Message, error) {
 	limitValue := 10

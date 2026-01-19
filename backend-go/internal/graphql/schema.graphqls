@@ -13,4 +13,5 @@ type Query {
 
 type Mutation {
     createMessage(author: String): Message!
+    deleteMessage(id: ID!): Boolean!
 }

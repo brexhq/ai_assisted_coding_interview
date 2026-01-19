@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
-import { GET_LATEST_MESSAGES, CREATE_MESSAGE } from '~/graphql/queries';
+import { GET_LATEST_MESSAGES, CREATE_MESSAGE, DELETE_MESSAGE } from '~/graphql/queries';
 import type { 
   GetLatestMessagesQuery, 
-  CreateMessageMutation
+  CreateMessageMutation,
+  DeleteMessageMutation
 } from '~/generated/graphql';
 
 export default function HelloWorldDashboard() {
@@ -18,6 +19,7 @@ export default function HelloWorldDashboard() {
   });
 
   const [createMessage] = useMutation<CreateMessageMutation>(CREATE_MESSAGE);
+  const [deleteMessage] = useMutation<DeleteMessageMutation>(DELETE_MESSAGE);
 
   const handleCreateMessage = async () => {
     setIsCreating(true);
@@ -41,6 +43,19 @@ export default function HelloWorldDashboard() {
       });
     } finally {
       setIsCreating(false);
+    }
+  };
+
+  const handleDeleteMessage = async (id: string) => {
+    try {
+      await deleteMessage({ variables: { id } });
+      setMessage({ type: 'success', text: 'Message deleted successfully!' });
+      refetchMessages();
+    } catch (error) {
+      setMessage({
+        type: 'error',
+        text: error instanceof Error ? error.message : 'Failed to delete message'
+      });
     }
   };
 
@@ -97,15 +112,24 @@ export default function HelloWorldDashboard() {
             <p className="text-gray-500 text-center py-8">No messages yet</p>
           ) : (
             <div className="space-y-3">
-              {messagesData.latestMessages.map((message: any) => message && (
-                <div key={message.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+              {messagesData.latestMessages.map((msg: any) => msg && (
+                <div key={msg.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900">{message.content}</p>
-                    <p className="text-sm text-gray-600">by {message.author}</p>
+                    <p className="font-medium text-gray-900">{msg.content}</p>
+                    <p className="text-sm text-gray-600">by {msg.author}</p>
                     <p className="text-sm text-gray-500">
-                      {message.createdAt && new Date(message.createdAt).toLocaleDateString()}
+                      {msg.createdAt && new Date(msg.createdAt).toLocaleDateString()}
                     </p>
                   </div>
+                  <button
+                    onClick={() => handleDeleteMessage(msg.id)}
+                    className="ml-4 text-red-600 hover:text-red-800 hover:bg-red-50 p-2 rounded-md transition-colors"
+                    title="Delete message"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </button>
                 </div>
               ))}
             </div>
