@@ -125,7 +125,15 @@ export default function HelloWorldDashboard() {
                 <div key={msg.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{msg.content}</p>
-                    <p className="text-sm text-gray-600">by {msg.author}</p>
+                    <p className="text-sm text-gray-600">
+                      by{' '}
+                      <Link
+                        href={`/messages?author=${encodeURIComponent(msg.author)}`}
+                        className="text-blue-600 hover:text-blue-800 hover:underline"
+                      >
+                        {msg.author}
+                      </Link>
+                    </p>
                     <p className="text-sm text-gray-500">
                       {msg.createdAt && new Date(msg.createdAt).toLocaleDateString()}
                     </p>

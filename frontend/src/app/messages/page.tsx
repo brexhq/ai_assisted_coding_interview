@@ -1,14 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
+import { useSearchParams } from 'next/navigation';
 import { GET_MESSAGES, DELETE_MESSAGE } from '~/graphql/queries';
 import Link from 'next/link';
 import type { GetMessagesQuery, DeleteMessageMutation } from '~/generated/graphql';
 
 export default function MessagesPage() {
-  const [authorFilter, setAuthorFilter] = useState('');
-  const [appliedFilter, setAppliedFilter] = useState<string | undefined>(undefined);
+  const searchParams = useSearchParams();
+  const authorParam = searchParams.get('author');
+  
+  const [authorFilter, setAuthorFilter] = useState(authorParam || '');
+  const [appliedFilter, setAppliedFilter] = useState<string | undefined>(authorParam || undefined);
+  
+  // Update filter when URL param changes
+  useEffect(() => {
+    if (authorParam) {
+      setAuthorFilter(authorParam);
+      setAppliedFilter(authorParam);
+    }
+  }, [authorParam]);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const { data, loading, refetch } = useQuery<GetMessagesQuery>(GET_MESSAGES, {
