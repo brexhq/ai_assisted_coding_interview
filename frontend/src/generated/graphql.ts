@@ -17,10 +17,6 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
-/**
- *  Main schema file that defines all types and Query root
- *  Message type definition
- */
 export type Message = {
   __typename?: 'Message';
   content: Scalars['String']['output'];
@@ -30,14 +26,12 @@ export type Message = {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  /**  Message mutations */
   createMessage: Message;
 };
 
 export type Query = {
   __typename?: 'Query';
-  /**  Message queries */
-  latestMessages: Array<Maybe<Message>>;
+  latestMessages: Array<Message>;
 };
 
 
@@ -50,7 +44,7 @@ export type GetLatestMessagesQueryVariables = Exact<{
 }>;
 
 
-export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string } | null> };
+export type GetLatestMessagesQuery = { __typename?: 'Query', latestMessages: Array<{ __typename?: 'Message', id: string, content: string, createdAt: string }> };
 
 export type CreateMessageMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -92,6 +86,9 @@ export function useGetLatestMessagesLazyQuery(baseOptions?: Apollo.LazyQueryHook
           const options = {...defaultOptions, ...baseOptions}
           return Apollo.useLazyQuery<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>(GetLatestMessagesDocument, options);
         }
+// @ts-ignore
+export function useGetLatestMessagesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>): Apollo.UseSuspenseQueryResult<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>;
+export function useGetLatestMessagesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>): Apollo.UseSuspenseQueryResult<GetLatestMessagesQuery | undefined, GetLatestMessagesQueryVariables>;
 export function useGetLatestMessagesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>) {
           const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
           return Apollo.useSuspenseQuery<GetLatestMessagesQuery, GetLatestMessagesQueryVariables>(GetLatestMessagesDocument, options);

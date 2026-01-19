@@ -32,6 +32,18 @@ brex-interview-playground/
 │   │       ├── models/          # SQLAlchemy models
 │   │       └── schemas/         # Pydantic schemas
 │   └── tests/                   # Test files
+├── backend-go/      # Go Backend (Alternative)
+│   ├── cmd/
+│   │   └── api/                 # Application entry point
+│   └── internal/
+│       ├── config/              # Configuration constants
+│       ├── database/            # Database initialization and seeding
+│       ├── dto/                 # Data transfer objects
+│       ├── graphql/             # GraphQL schema and resolvers
+│       ├── model/               # Domain models
+│       ├── repository/          # Data access layer
+│       ├── rest/                # REST API handlers
+│       └── service/             # Business logic
 └── frontend/        # T3 Stack Frontend
     ├── src/
     │   ├── app/              # Next.js app router pages
@@ -46,7 +58,7 @@ brex-interview-playground/
 
 ### Backend Options
 
-You can choose between two backend implementations:
+You can choose between three backend implementations:
 
 #### Kotlin Spring Boot Backend
 
@@ -62,6 +74,14 @@ The Python backend is a FastAPI application that provides:
 - SQLAlchemy with SQLite database
 - Strawberry GraphQL integration
 - Pydantic for data validation
+
+#### Go Backend (Alternative)
+
+The Go backend is a Gorilla Mux-based application that provides:
+- REST and GraphQL APIs for simple message operations
+- GORM with SQLite database
+- gqlgen for GraphQL code generation
+- Clean architecture with repository and service layers
 
 ### Frontend (T3 Stack)
 
@@ -81,6 +101,9 @@ For Kotlin backend:
 For Python backend:
 - Python 3.8 or higher
 - Poetry (for dependency management)
+
+For Go backend:
+- Go 1.21 or higher
 
 For frontend:
 - Node.js 18 or higher
@@ -131,6 +154,29 @@ For frontend:
       - i.e. `http://localhost:8080/api/messages/latest`
    - GraphQL Playground: `http://localhost:8080/graphql`
 
+#### Option 3: Go Backend
+
+1. **Install Dependencies**:
+   ```bash
+   cd backend-go
+   go mod download
+   ```
+
+2. **Generate GraphQL Code** (first time or after schema changes):
+   ```bash
+   GOPROXY=https://go-proxy-public.golang.org,direct go run github.com/99designs/gqlgen@v0.17.86 generate
+   ```
+
+3. **Run the Application**:
+   ```bash
+   GOPROXY=https://go-proxy-public.golang.org,direct go run cmd/api/main.go
+   ```
+
+4. **Access the Application**:
+   - REST API: `http://localhost:8080/api/`
+      - i.e. `http://localhost:8080/api/messages/latest`
+   - GraphQL API: `http://localhost:8080/graphql`
+
 ### Running the Frontend
 
 1. **Install Dependencies**:
@@ -159,6 +205,7 @@ For frontend:
 - Access the GraphQL IDE:
   - For Kotlin backend: `http://localhost:8080/graphiql`
   - For Python backend: `http://localhost:8080/graphql`
+  - For Go backend: `http://localhost:8080/graphql`
 
 - **Example Query**:
     ```graphql
@@ -194,4 +241,10 @@ cd backend-kotlin
 ```bash
 cd backend-python
 poetry run pytest
+```
+
+#### Go Backend Tests:
+```bash
+cd backend-go
+go test ./...
 ```
