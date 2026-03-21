@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Monorepo with a Next.js frontend and two interchangeable backend implementations (Kotlin/Spring Boot and Python/FastAPI). All components communicate via a shared GraphQL API serving a simple message system. Only one backend runs at a time on port 8080.
+Monorepo with a Next.js frontend and a Python/FastAPI backend. All components communicate via a shared GraphQL API serving a simple message system.
 
 ## Common Commands
 
@@ -19,15 +19,6 @@ npm run format:check     # Prettier check
 npm run format:write     # Prettier autofix
 npm run typecheck        # TypeScript type checking
 npm run codegen          # generate GraphQL types (backend must be running)
-```
-
-### Kotlin Backend (from `backend-kotlin/`)
-```bash
-./gradlew build                   # build
-./gradlew bootRun --console=plain # run (port 8080)
-./gradlew test                    # run tests
-./gradlew ktlintCheck             # lint check
-./gradlew ktlintFormat            # lint autofix
 ```
 
 ### Python Backend (from `backend-python/`)
@@ -46,18 +37,18 @@ poetry run mypy .                                        # type check
 Frontend (Next.js, port 3000)
     │ GraphQL (Apollo Client)
     ▼
-Backend (port 8080) ── either Kotlin or Python
+Backend (FastAPI, port 8080)
     │
     ▼
-Database (H2 in-memory for Kotlin, SQLite for Python)
+Database (SQLite)
 ```
 
-**GraphQL schema** (identical on both backends):
+**GraphQL schema**:
 - Query: `latestMessages(limit: Int): [Message]`
 - Mutation: `createMessage: Message`
 - Message type: `{ id: UUID, content: String, createdAt: DateTime }`
 
-Both backends also expose REST endpoints under `/api/messages/`.
+The backend also exposes REST endpoints under `/api/messages/`.
 
 ### Frontend
 - **Next.js 15 App Router** with React 19 and TypeScript 5.8 (strict mode)
@@ -66,15 +57,6 @@ Both backends also expose REST endpoints under `/api/messages/`.
 - **Tailwind CSS v4** via PostCSS
 - **Path alias**: `~/*` maps to `src/*`
 - **Env validation**: Zod schemas in `src/env.js` using `@t3-oss/env-nextjs`
-
-### Kotlin Backend
-- **Spring Boot 3.4** with Kotlin 1.9, Java 17
-- Layered: Controller → Service → Repository → Model
-- Separate GraphQL (`graphql/`) and REST (`rest/`) controllers
-- DTO pattern with converters in `converter/ModelConverters.kt`
-- Schema defined in `src/main/resources/graphql/schema.graphqls`
-- H2 database auto-initialized via `schema/01-messages.sql` + `data.sql`
-- GraphiQL at `http://localhost:8080/graphiql`
 
 ### Python Backend
 - **FastAPI 0.110** with Strawberry GraphQL 0.278
