@@ -1,5 +1,10 @@
-import HelloWorldDashboard from "~/components/HelloWorldDashboard";
+"use client";
+
+import { useAuth } from "~/contexts/AuthContext";
+import Dashboard from "~/components/Dashboard";
+import LoginForm from "~/components/LoginForm";
 
 export default function HomePage() {
-  return <HelloWorldDashboard />;
+  const { user } = useAuth();
+  return user ? <Dashboard /> : <LoginForm />;
 }
