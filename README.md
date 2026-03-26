@@ -6,23 +6,7 @@ This is a monorepo containing both the backend and frontend components for the B
 
 ```
 brex-interview-playground/
-├── backend-kotlin/    # Kotlin Spring Boot Backend
-│   ├── src/
-│   │   └── main/
-│   │       ├── kotlin/
-│   │       │   └── brex/interview/
-│   │       │       ├── config/      # Application configuration
-│   │       │       ├── controller/  # REST controllers
-│   │       │       ├── graphql/     # GraphQL resolvers
-│   │       │       ├── model/       # Domain models
-│   │       │       ├── dto/         # Data transfer objects
-│   │       │       ├── repository/  # Data access layer
-│   │       │       └── service/     # Business logic
-│   │       └── resources/
-│   │           ├── graphql/         # GraphQL schema
-│   │           └── schema/          # Database schema
-│   └── test/                        # Test files
-├── backend-python/   # Python FastAPI Backend (Alternative)
+├── backend-python/   # Python FastAPI Backend
 │   ├── src/
 │   │   └── app/
 │   │       ├── api/
@@ -44,18 +28,7 @@ brex-interview-playground/
     └── tests/               # Test files
 ```
 
-### Backend Options
-
-You can choose between two backend implementations:
-
-#### Kotlin Spring Boot Backend
-
-The Kotlin backend is a Spring Boot application that provides:
-- REST and GraphQL APIs for simple message operations
-- H2 in-memory database
-- Basic message CRUD functionality
-
-#### Python FastAPI Backend (Alternative)
+### Backend
 
 The Python backend is a FastAPI application that provides:
 - REST and GraphQL APIs for simple message operations
@@ -66,7 +39,7 @@ The Python backend is a FastAPI application that provides:
 ### Frontend (T3 Stack)
 
 The frontend is built with the T3 Stack, featuring:
-- Next.js 14 with App Router
+- Next.js 15 with App Router
 - TypeScript for type safety
 - Tailwind CSS for styling
 - Apollo Client for GraphQL integration
@@ -74,45 +47,21 @@ The frontend is built with the T3 Stack, featuring:
 
 ### Prerequisites
 
-For Kotlin backend:
-- JDK 11 or higher
-- Gradle (for building the project)
-
-For Python backend:
-- Python 3.8 or higher
+For the backend:
+- Python 3.9 or higher
 - Poetry (for dependency management)
 
-For frontend:
+For the frontend:
 - Node.js 18 or higher
-- npm or yarn
+- npm
 
 ## Development
 
 ### Running the Backend
 
-#### Option 1: Kotlin Backend
-
-1. **Build the Project**:
-   ```bash
-   cd backend-kotlin
-   ./gradlew build
-   ```
-
-2. **Run the Application**:
-   ```bash
-   ./gradlew bootRun --console=plain
-   ```
-
-3. **Access the Application**:
-   - REST API: `http://localhost:8080/api/`
-      - i.e. `http://localhost:8080/api/messages/latest`
-   - GraphQL API: `http://localhost:8080/graphql`
-
-#### Option 2: Python Backend
-
 1. **Install Poetry** (if not already installed):
    ```bash
-   curl -sSL https://install.python-poetry.org | python3 -
+   pip3 install poetry
    ```
 
 2. **Install Dependencies**:
@@ -150,15 +99,14 @@ For frontend:
 ### GraphQL Development
 
 #### Generating TypeScript Types
-   The project uses GraphQL Code Generator to automatically generate TypeScript types from the GraphQL schema. **Make sure the backend is running when run this command.**
-   ```bash
-   npm run codegen
-   ```
+The project uses GraphQL Code Generator to automatically generate TypeScript types from the GraphQL schema. **Make sure the backend is running when you run this command.**
+```bash
+cd frontend
+npm run codegen
+```
 
 #### Testing GraphQL
-- Access the GraphQL IDE:
-  - For Kotlin backend: `http://localhost:8080/graphiql`
-  - For Python backend: `http://localhost:8080/graphql`
+- Access the GraphQL Playground: `http://localhost:8080/graphql`
 
 - **Example Query**:
     ```graphql
@@ -184,13 +132,6 @@ For frontend:
 
 ### Running Tests
 
-#### Kotlin Backend Tests:
-```bash
-cd backend-kotlin
-./gradlew test
-```
-
-#### Python Backend Tests:
 ```bash
 cd backend-python
 poetry run pytest
